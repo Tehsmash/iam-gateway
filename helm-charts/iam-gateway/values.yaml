@@ -1,0 +1,61 @@
+replicaCount: 1
+
+image:
+  repository: envoyproxy/envoy
+  tag: v1.32.4
+  pullPolicy: IfNotPresent
+
+# External auth endpoint. The gateway makes a GET request to
+# https://<extAuth.host>:<extAuth.port><extAuth.path> for every incoming
+# request. A 200 response allows the request through; anything else denies it.
+extAuth:
+  # Hostname of the auth service (also used for TLS SNI).
+  host: ""
+  port: 443
+  # Path on the auth service to call, e.g. /ext-auth.
+  path: "/auth"
+  # Whether to use TLS when connecting to the auth service.
+  tls: true
+  # Timeout for the auth check in milliseconds.
+  timeoutMs: 5000
+  # Fixed header sent on every auth check request to identify this product.
+  productHeader:
+    name: "x-id-product"
+    value: ""
+  # Header name forwarded from the client to the auth check request.
+  apiKeyHeader: "x-id-api-key"
+
+# Upstream backend: the unauthenticated endpoint to proxy to on auth success.
+backend:
+  # Kubernetes service FQDN, e.g. my-svc.my-namespace.svc.cluster.local
+  address: ""
+  port: 8080
+  # Envoy route timeout for normal (non-streaming) RPCs.
+  timeout: "30s"
+  # gRPC path that should have no Envoy timeout (bidirectional streams).
+  # Leave empty to apply backend.timeout to all routes.
+  streamingPath: ""
+
+service:
+  port: 8080
+
+ingress:
+  enabled: false
+  className: "nginx"
+  host: ""
+  annotations: {}
+  tls:
+    enabled: false
+    secretName: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}

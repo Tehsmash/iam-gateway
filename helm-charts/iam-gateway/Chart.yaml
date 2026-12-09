@@ -1,0 +1,19 @@
+apiVersion: v2
+name: iam-gateway
+description: >
+  Envoy-based API gateway that validates requests against an external auth
+  endpoint before proxying to an unauthenticated upstream. Forwards a
+  configurable API-key header from the client and adds a fixed product header,
+  then makes a GET to the configured auth URL; non-200 responses are denied.
+type: application
+version: 0.1.0
+appVersion: "v1.32.4"
+keywords:
+  - gateway
+  - auth
+  - envoy
+  - grpc
+sources:
+  - https://github.com/Tehsmash/iam-gateway
+maintainers:
+  - name: Tehsmash
