@@ -68,4 +68,10 @@ resources:
 
 podAnnotations: {}
 podSecurityContext: {}
-securityContext: {}
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]

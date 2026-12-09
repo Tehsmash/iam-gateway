@@ -74,6 +74,9 @@ function envoy_on_request(request_handle)
     [":authority"] = AUTH_AUTHORITY,
   }
 {{- range .Values.extAuth.headers }}
+{{- if and .fromHeader .value }}
+  {{ fail (printf "extAuth.headers: entry %q has both fromHeader and value; use one" .name) }}
+{{- end }}
 {{- if and .stripPrefix (not .fromHeader) }}
   {{ fail (printf "extAuth.headers: entry %q has stripPrefix but no fromHeader" .name) }}
 {{- end }}
