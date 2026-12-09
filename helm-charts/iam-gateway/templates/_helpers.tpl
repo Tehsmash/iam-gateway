@@ -55,3 +55,48 @@ Build the full auth URI from host, port, and path.
 {{- $scheme := ternary "https" "http" .Values.extAuth.tls -}}
 {{- printf "%s://%s:%d%s" $scheme .Values.extAuth.host (int .Values.extAuth.port) .Values.extAuth.path -}}
 {{- end }}
+
+{{/*
+Lua filter script for envoy_on_request.
+Iterates extAuth.headers: static entries set a fixed header value; fromHeader
+entries forward a named client header and return 401 if it is absent.
+*/}}
+{{- define "iam-gateway.luaScript" -}}
+local AUTH_CLUSTER   = "iam_cluster"
+local AUTH_PATH      = {{ .Values.extAuth.path | quote }}
+local AUTH_AUTHORITY = {{ .Values.extAuth.host | quote }}
+local TIMEOUT_MS     = {{ .Values.extAuth.timeoutMs }}
+
+function envoy_on_request(request_handle)
+  local check_headers = {
+    [":method"]    = "GET",
+    [":path"]      = AUTH_PATH,
+    [":authority"] = AUTH_AUTHORITY,
+  }
+{{- range .Values.extAuth.headers }}
+{{- if .fromHeader }}
+  do
+    local v = request_handle:headers():get({{ .fromHeader | quote }})
+    if not v or v == "" then
+      request_handle:respond({[":status"] = "401"}, "Unauthorized")
+      return
+    end
+    check_headers[{{ .name | quote }}] = v
+  end
+{{- else }}
+  check_headers[{{ .name | quote }}] = {{ .value | quote }}
+{{- end }}
+{{- end }}
+  local ok, response_headers = pcall(function()
+    return request_handle:httpCall(AUTH_CLUSTER, check_headers, "", TIMEOUT_MS)
+  end)
+  if not ok or not response_headers then
+    request_handle:respond({[":status"] = "503"}, "Service Unavailable")
+    return
+  end
+  local status = response_headers[":status"]
+  if status ~= "200" then
+    request_handle:respond({[":status"] = "403"}, "Forbidden")
+  end
+end
+{{- end }}

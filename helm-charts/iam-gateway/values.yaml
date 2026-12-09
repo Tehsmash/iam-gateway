@@ -18,12 +18,18 @@ extAuth:
   tls: true
   # Timeout for the auth check in milliseconds.
   timeoutMs: 5000
-  # Fixed header sent on every auth check request to identify this product.
-  productHeader:
-    name: "x-id-product"
-    value: ""
-  # Header name forwarded from the client to the auth check request.
-  apiKeyHeader: "x-id-api-key"
+  # Headers to include in every auth check request.
+  # Each entry must have a `name` and either:
+  #   value: "..."        — a static string sent on every check
+  #   fromHeader: "..."   — the name of a client request header to forward;
+  #                         the gateway returns 401 if that header is absent
+  headers: []
+  # Example:
+  #   headers:
+  #     - name: x-id-product
+  #       value: "my-product-id"
+  #     - name: x-id-api-key
+  #       fromHeader: x-id-api-key
 
 # Upstream backend: the unauthenticated endpoint to proxy to on auth success.
 backend:

@@ -31,55 +31,7 @@ data:
                         typed_config:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.lua.v3.LuaFilter
                           inline_code: |
-                            local AUTH_CLUSTER   = "iam_cluster"
-                            local AUTH_PATH      = "{{ .Values.extAuth.path }}"
-                            local AUTH_AUTHORITY = "{{ .Values.extAuth.host }}"
-                            local PRODUCT_HEADER = "{{ .Values.extAuth.productHeader.name }}"
-                            local PRODUCT_VALUE  = "{{ .Values.extAuth.productHeader.value }}"
-                            local APIKEY_HEADER  = "{{ .Values.extAuth.apiKeyHeader }}"
-                            local TIMEOUT_MS     = {{ .Values.extAuth.timeoutMs }}
-
-                            function envoy_on_request(request_handle)
-                              local api_key = request_handle:headers():get(APIKEY_HEADER)
-                              if not api_key or api_key == "" then
-                                request_handle:respond(
-                                  {[":status"] = "401"},
-                                  "Unauthorized"
-                                )
-                                return
-                              end
-
-                              local ok, response_headers = pcall(function()
-                                return request_handle:httpCall(
-                                  AUTH_CLUSTER,
-                                  {
-                                    [":method"]    = "GET",
-                                    [":path"]      = AUTH_PATH,
-                                    [":authority"] = AUTH_AUTHORITY,
-                                    [PRODUCT_HEADER] = PRODUCT_VALUE,
-                                    [APIKEY_HEADER]  = api_key,
-                                  },
-                                  "",
-                                  TIMEOUT_MS
-                                )
-                              end)
-
-                              if not ok or not response_headers then
-                                request_handle:respond(
-                                  {[":status"] = "503"},
-                                  "Service Unavailable"
-                                )
-                                return
-                              end
-
-                              local status = response_headers[":status"]
-                              if status ~= "200" then
-                                request_handle:respond(
-                                  {[":status"] = "403"},
-                                  "Forbidden"
-                                )
-                              end
-                            end
+{{- include "iam-gateway.luaScript" . | nindent 28 }}
                       - name: envoy.filters.http.router
                         typed_config:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
