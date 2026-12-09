@@ -21,15 +21,17 @@ extAuth:
   # Headers to include in every auth check request.
   # Each entry must have a `name` and either:
   #   value: "..."        — a static string sent on every check
-  #   fromHeader: "..."   — the name of a client request header to forward;
-  #                         the gateway returns 401 if that header is absent
+  #   fromHeader: "..."   — client request header to forward; 401 if absent
+  #   stripPrefix: "..."  — optional, used with fromHeader; strips this
+  #                         prefix before forwarding (401 if empty after strip)
   headers: []
-  # Example:
+  # Example — API key carried in Authorization: Bearer <key>:
   #   headers:
   #     - name: x-id-product
   #       value: "my-product-id"
   #     - name: x-id-api-key
-  #       fromHeader: x-id-api-key
+  #       fromHeader: Authorization
+  #       stripPrefix: "Bearer "
 
 # Upstream backend: the unauthenticated endpoint to proxy to on auth success.
 backend:

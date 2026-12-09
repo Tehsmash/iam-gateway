@@ -81,6 +81,15 @@ function envoy_on_request(request_handle)
       request_handle:respond({[":status"] = "401"}, "Unauthorized")
       return
     end
+    {{- if .stripPrefix }}
+    if v:sub(1, {{ len .stripPrefix }}) == {{ .stripPrefix | quote }} then
+      v = v:sub({{ add 1 (len .stripPrefix) }})
+    end
+    if v == "" then
+      request_handle:respond({[":status"] = "401"}, "Unauthorized")
+      return
+    end
+    {{- end }}
     check_headers[{{ .name | quote }}] = v
   end
 {{- else }}
