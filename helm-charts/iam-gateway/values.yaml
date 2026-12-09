@@ -21,7 +21,9 @@ extAuth:
   # Headers to include in every auth check request.
   # Each entry must have a `name` and either:
   #   value: "..."        — a static string sent on every check
-  #   fromHeader: "..."   — client request header to forward; 401 if absent
+  #   fromHeader: "..."   — client request header to forward; 401 if absent.
+  #                         Use lowercase names: HTTP/2 normalises all header
+  #                         names to lowercase before Envoy stores them.
   #   stripPrefix: "..."  — optional, used with fromHeader; strips this
   #                         prefix before forwarding (401 if empty after strip)
   headers: []
@@ -30,7 +32,7 @@ extAuth:
   #     - name: x-id-product
   #       value: "my-product-id"
   #     - name: x-id-api-key
-  #       fromHeader: Authorization
+  #       fromHeader: authorization          # lowercase — HTTP/2 requirement
   #       stripPrefix: "Bearer "
 
 # Upstream backend: the unauthenticated endpoint to proxy to on auth success.
