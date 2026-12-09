@@ -32,6 +32,7 @@ spec:
           args:
             - -c
             - /etc/envoy/envoy.yaml
+            - --disable-hot-restart
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
