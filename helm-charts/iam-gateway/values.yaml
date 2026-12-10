@@ -1,0 +1,77 @@
+replicaCount: 1
+
+image:
+  repository: envoyproxy/envoy
+  tag: v1.32.4
+  pullPolicy: IfNotPresent
+
+# External auth endpoint. The gateway makes a GET request to
+# https://<extAuth.host>:<extAuth.port><extAuth.path> for every incoming
+# request. A 200 response allows the request through; anything else denies it.
+extAuth:
+  # Hostname of the auth service (also used for TLS SNI).
+  host: ""
+  port: 443
+  # Path on the auth service to call, e.g. /ext-auth.
+  path: "/auth"
+  # Whether to use TLS when connecting to the auth service.
+  tls: true
+  # Timeout for the auth check in milliseconds.
+  timeoutMs: 5000
+  # Headers to include in every auth check request.
+  # Each entry must have a `name` and either:
+  #   value: "..."        — a static string sent on every check
+  #   fromHeader: "..."   — client request header to forward; 401 if absent.
+  #                         Use lowercase names: HTTP/2 normalises all header
+  #                         names to lowercase before Envoy stores them.
+  #   stripPrefix: "..."  — optional, used with fromHeader; strips this
+  #                         prefix before forwarding (401 if empty after strip)
+  headers: []
+  # Example — API key carried in Authorization: Bearer <key>:
+  #   headers:
+  #     - name: x-id-product
+  #       value: "my-product-id"
+  #     - name: x-id-api-key
+  #       fromHeader: authorization          # lowercase — HTTP/2 requirement
+  #       stripPrefix: "Bearer "
+
+# Upstream backend: the unauthenticated endpoint to proxy to on auth success.
+backend:
+  # Kubernetes service FQDN, e.g. my-svc.my-namespace.svc.cluster.local
+  address: ""
+  port: 8080
+  # Envoy route timeout for normal (non-streaming) RPCs.
+  timeout: "30s"
+  # gRPC path that should have no Envoy timeout (bidirectional streams).
+  # Leave empty to apply backend.timeout to all routes.
+  streamingPath: ""
+
+service:
+  port: 8080
+
+ingress:
+  enabled: false
+  className: "nginx"
+  host: ""
+  annotations: {}
+  tls:
+    enabled: false
+    secretName: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+podAnnotations: {}
+podSecurityContext: {}
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
