@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: envoyproxy/envoy
+  repository: envoyproxy/envoy-contrib
   tag: v1.32.4
   pullPolicy: IfNotPresent
 
