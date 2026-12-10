@@ -6,7 +6,7 @@ description: >
   configurable API-key header from the client and adds a fixed product header,
   then makes a GET to the configured auth URL; non-200 responses are denied.
 type: application
-version: 0.2.0
+version: 0.3.0
 appVersion: "v1.32.4"
 keywords:
   - gateway
