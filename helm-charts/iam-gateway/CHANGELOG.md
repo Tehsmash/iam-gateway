@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Tehsmash/iam-gateway/compare/v0.3.0...v0.3.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* correct Lua filter [@type](https://github.com/type) to v3.Lua ([#9](https://github.com/Tehsmash/iam-gateway/issues/9)) ([db81fbc](https://github.com/Tehsmash/iam-gateway/commit/db81fbc370cd25d947668a03b8322b5b7a41099c))
+
 ## [0.3.0](https://github.com/Tehsmash/iam-gateway/compare/v0.2.0...v0.3.0) (2026-12-10)
 
 
