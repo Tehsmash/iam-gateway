@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Chart version to publish (e.g. 0.2.0, no leading v)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -26,8 +32,12 @@ jobs:
 
       - name: Package and push chart
         run: |
-          VERSION="${{ github.ref_name }}"
-          VERSION="${VERSION#v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${{ github.ref_name }}"
+            VERSION="${VERSION#v}"
+          fi
           helm package helm-charts/iam-gateway --version "${VERSION}"
           helm push "iam-gateway-${VERSION}.tgz" \
             oci://ghcr.io/${{ github.repository_owner }}/iam-gateway/helm-charts
