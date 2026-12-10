@@ -26,6 +26,8 @@ jobs:
 
       - name: Package and push chart
         run: |
-          helm package helm-charts/iam-gateway --version "${{ github.ref_name }}"
-          helm push iam-gateway-${{ github.ref_name }}.tgz \
+          VERSION="${{ github.ref_name }}"
+          VERSION="${VERSION#v}"
+          helm package helm-charts/iam-gateway --version "${VERSION}"
+          helm push "iam-gateway-${VERSION}.tgz" \
             oci://ghcr.io/${{ github.repository_owner }}/iam-gateway/helm-charts
