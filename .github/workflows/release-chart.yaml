@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+      - "iam-gateway-v*"
   workflow_dispatch:
     inputs:
       version:
@@ -36,6 +37,7 @@ jobs:
             VERSION="${{ inputs.version }}"
           else
             VERSION="${{ github.ref_name }}"
+            VERSION="${VERSION#iam-gateway-}"  # strip legacy component prefix
             VERSION="${VERSION#v}"
           fi
           helm package helm-charts/iam-gateway --version "${VERSION}"
