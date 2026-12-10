@@ -40,6 +40,7 @@ jobs:
             VERSION="${VERSION#iam-gateway-}"  # strip legacy component prefix
             VERSION="${VERSION#v}"
           fi
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           helm package helm-charts/iam-gateway --version "${VERSION}"
           helm push "iam-gateway-${VERSION}.tgz" \
-            oci://ghcr.io/${{ github.repository_owner }}/iam-gateway/helm-charts
+            "oci://ghcr.io/${OWNER}/iam-gateway/helm-charts"
