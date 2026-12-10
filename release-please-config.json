@@ -4,6 +4,7 @@
     "helm-charts/iam-gateway": {
       "release-type": "helm",
       "package-name": "iam-gateway",
+      "include-component-in-tag": false,
       "tag-name": "v${version}"
     }
   }
